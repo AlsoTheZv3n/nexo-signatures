@@ -1,0 +1,132 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/vDevPreview/MicrosoftTeams.schema.json",
+  "manifestVersion": "devPreview",
+  "version": "1.0.0",
+  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "developer": {
+    "name": "NEXO AI",
+    "websiteUrl": "https://nexo.ch",
+    "privacyUrl": "https://nexo.ch/privacy",
+    "termsOfUseUrl": "https://nexo.ch/terms"
+  },
+  "name": {
+    "short": "NEXO Signatures",
+    "full": "NEXO Signatures – E-Mail Signatur Management"
+  },
+  "description": {
+    "short": "Automatische E-Mail-Signaturen für Microsoft 365",
+    "full": "NEXO Signatures verwaltet E-Mail-Signaturen zentral für Ihr Unternehmen. Signaturen werden automatisch beim Verfassen eingefügt und können je nach Empfänger, Abteilung und Regeln variieren."
+  },
+  "icons": {
+    "outline": "assets/icon-outline.png",
+    "color": "assets/icon-color.png"
+  },
+  "accentColor": "#0F172A",
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "Mailbox.ReadWrite.User",
+          "type": "Delegated"
+        }
+      ]
+    }
+  },
+  "extensions": [
+    {
+      "requirements": {
+        "scopes": ["mail"],
+        "capabilities": [
+          { "name": "Mailbox", "minVersion": "1.13" }
+        ]
+      },
+      "runtimes": [
+        {
+          "id": "autorun_runtime",
+          "type": "general",
+          "code": {
+            "page": "https://app.nexo.ch/addin/autorunweb.html",
+            "script": "https://app.nexo.ch/addin/autorunshared.js"
+          },
+          "lifetime": "short",
+          "actions": [
+            { "id": "checkSignature", "type": "executeFunction" },
+            { "id": "onRecipientsChanged", "type": "executeFunction" }
+          ]
+        },
+        {
+          "id": "taskpane_runtime",
+          "type": "general",
+          "code": {
+            "page": "https://app.nexo.ch/addin/taskpane.html"
+          },
+          "lifetime": "short",
+          "actions": [
+            { "id": "openTaskpane", "type": "openPage", "view": "taskpane_view" }
+          ]
+        }
+      ],
+      "ribbons": [
+        {
+          "contexts": ["mailCompose"],
+          "tabs": [
+            {
+              "builtInTabId": "TabDefault",
+              "groups": [
+                {
+                  "id": "nexo_group",
+                  "label": "NEXO Signatures",
+                  "icons": [
+                    { "size": 16, "url": "https://app.nexo.ch/addin/assets/icon-16.png" },
+                    { "size": 32, "url": "https://app.nexo.ch/addin/assets/icon-32.png" },
+                    { "size": 80, "url": "https://app.nexo.ch/addin/assets/icon-80.png" }
+                  ],
+                  "controls": [
+                    {
+                      "id": "taskpane_button",
+                      "type": "button",
+                      "label": "Signatur wählen",
+                      "icons": [
+                        { "size": 16, "url": "https://app.nexo.ch/addin/assets/icon-16.png" },
+                        { "size": 32, "url": "https://app.nexo.ch/addin/assets/icon-32.png" },
+                        { "size": 80, "url": "https://app.nexo.ch/addin/assets/icon-80.png" }
+                      ],
+                      "supertip": {
+                        "title": "Signatur wählen",
+                        "description": "Signatur manuell auswählen oder ändern"
+                      },
+                      "actionId": "openTaskpane"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "autoRunEvents": [
+        {
+          "requirements": {
+            "capabilities": [
+              { "name": "Mailbox", "minVersion": "1.13" }
+            ]
+          },
+          "events": [
+            {
+              "type": "newMessageComposeCreated",
+              "actionId": "checkSignature"
+            },
+            {
+              "type": "recipientsChanged",
+              "actionId": "onRecipientsChanged"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "YOUR_AZURE_CLIENT_ID",
+    "resource": "api://app.nexo.ch/YOUR_AZURE_CLIENT_ID"
+  }
+}

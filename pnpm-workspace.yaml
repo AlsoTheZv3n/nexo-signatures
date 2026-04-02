@@ -1,0 +1,4 @@
+packages:
+  - "packages/outlook-addin"
+  - "packages/admin-ui"
+  - "packages/user-portal"

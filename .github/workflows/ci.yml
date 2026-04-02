@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check app/
+      - run: ruff format --check app/
+
+  backend-test:
+    runs-on: ubuntu-latest
+    needs: backend-lint
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nexo
+          POSTGRES_PASSWORD: nexo
+          POSTGRES_DB: nexo_signatures_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nexo"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: packages/backend
+    env:
+      DATABASE_URL: postgresql+asyncpg://nexo:nexo@localhost:5432/nexo_signatures_test
+      SECRET_KEY: test-secret-key
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[dev]"
+      - run: pytest tests/ -v --tb=short
+
+  smtp-relay-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/smtp-relay
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest
+      - run: pytest tests/ -v --tb=short
+
+  frontend-type-check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package: [admin-ui, user-portal]
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install
+      - run: npm run type-check
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    needs: frontend-type-check
+    strategy:
+      matrix:
+        package: [admin-ui, user-portal]
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install
+      - run: npm run build
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: [backend-test, smtp-relay-test, frontend-build]
+    strategy:
+      matrix:
+        service:
+          - { context: packages/backend, name: backend }
+          - { context: packages/smtp-relay, name: smtp-relay }
+          - { context: packages/admin-ui, name: admin-ui }
+          - { context: packages/user-portal, name: user-portal }
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t nexo-${{ matrix.service.name }}:test ${{ matrix.service.context }}

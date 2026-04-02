@@ -1,0 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply min-h-screen bg-surface text-on-surface font-body antialiased; }
+  h1, h2, h3, label { font-family: 'Space Grotesk', sans-serif; }
+  .technical-grid {
+    background-image: radial-gradient(circle at 1px 1px, rgba(51, 65, 85, 0.15) 1px, transparent 0);
+    background-size: 40px 40px;
+  }
+}

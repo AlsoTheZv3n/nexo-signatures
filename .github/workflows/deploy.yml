@@ -1,0 +1,57 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: []
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      # Deploy to Railway via CLI
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli
+
+      - name: Deploy Backend
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          cd packages/backend
+          railway up --service backend --detach
+
+      - name: Deploy SMTP Relay
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          cd packages/smtp-relay
+          railway up --service smtp-relay --detach
+
+      - name: Deploy Admin UI
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          cd packages/admin-ui
+          railway up --service admin-ui --detach
+
+      - name: Deploy User Portal
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          cd packages/user-portal
+          railway up --service user-portal --detach
+
+      # Smoke test
+      - name: Health Check
+        run: |
+          sleep 30
+          curl -sf https://api.nexo.ch/health || echo "Warning: Health check failed"

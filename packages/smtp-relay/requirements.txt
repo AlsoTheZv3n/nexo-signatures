@@ -1,0 +1,4 @@
+aiosmtpd>=1.4.6
+aiosmtplib>=3.0.2
+httpx>=0.28.0
+python-dotenv>=1.0.1

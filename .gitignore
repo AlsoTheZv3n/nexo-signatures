@@ -1,0 +1,72 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+package-lock.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.eggs/
+*.egg
+.pytest_cache/
+.ruff_cache/
+
+# Environment – NEVER commit secrets
+.env
+.env.local
+.env.*.local
+
+# Build artifacts
+dist/
+build/
+*.tsbuildinfo
+
+# SQLite dev databases
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Turbo
+.turbo/
+
+# Docker
+postgres_data/
+
+# Certificates – NEVER commit
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Uploaded/generated assets
+*.zip
+stitch_settings_profile.zip
+
+# Alembic versions (generated)
+packages/backend/app/db/migrations/versions/
+
+# Internal task specs
+doc/
+Task*.md
+NEXO_SIGNATURES_ROADMAP.md
+
+# Misc
+*.log
+.coverage
+htmlcov/

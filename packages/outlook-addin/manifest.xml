@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
+  xsi:type="MailApp">
+
+  <Id>a1b2c3d4-e5f6-7890-abcd-ef1234567890</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>NEXO AI</ProviderName>
+  <DefaultLocale>de-CH</DefaultLocale>
+  <DisplayName DefaultValue="NEXO Signatures" />
+  <Description DefaultValue="Automatische E-Mail-Signaturen für Microsoft 365" />
+  <IconUrl DefaultValue="https://app.nexo.ch/assets/icon-64.png" />
+  <HighResolutionIconUrl DefaultValue="https://app.nexo.ch/assets/icon-128.png" />
+  <SupportUrl DefaultValue="https://nexo.ch/support" />
+
+  <Hosts>
+    <Host Name="Mailbox" />
+  </Hosts>
+
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.3" />
+    </Sets>
+  </Requirements>
+
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://app.nexo.ch/addin/taskpane.html" />
+        <RequestedHeight>450</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+
+  <Permissions>ReadWriteMailbox</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit" />
+    <Rule xsi:type="ItemIs" ItemType="Appointment" FormType="Edit" />
+  </Rule>
+
+  <DisableEntityHighlighting>true</DisableEntityHighlighting>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+
+      <WebApplicationInfo>
+        <Id>YOUR_AZURE_CLIENT_ID</Id>
+        <Resource>api://app.nexo.ch/YOUR_AZURE_CLIENT_ID</Resource>
+        <Scopes>
+          <Scope>user.read</Scope>
+          <Scope>profile</Scope>
+          <Scope>openid</Scope>
+        </Scopes>
+      </WebApplicationInfo>
+
+      <Hosts>
+        <Host xsi:type="MailHost">
+          <Runtimes>
+            <Runtime>
+              <Override type="javascript" url="https://app.nexo.ch/addin/autorunshared.js" />
+            </Runtime>
+          </Runtimes>
+
+          <DesktopFormFactor>
+            <FunctionFile resid="residAutorun" />
+
+            <ExtensionPoint xsi:type="MessageComposeCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="msgComposeGroup">
+                  <Label resid="groupLabel" />
+                  <Control xsi:type="Button" id="TaskpaneButton">
+                    <Label resid="taskpaneButtonLabel" />
+                    <Supertip>
+                      <Title resid="taskpaneButtonLabel" />
+                      <Description resid="taskpaneButtonDesc" />
+                    </Supertip>
+                    <Icon>
+                      <bt:Image size="16" resid="icon16" />
+                      <bt:Image size="32" resid="icon32" />
+                      <bt:Image size="80" resid="icon80" />
+                    </Icon>
+                    <Action xsi:type="ShowTaskpane">
+                      <SourceLocation resid="residTaskpane" />
+                    </Action>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
+
+            <ExtensionPoint xsi:type="LaunchEvent">
+              <LaunchEvents>
+                <LaunchEvent Type="OnNewMessageCompose" FunctionName="checkSignature" />
+                <LaunchEvent Type="OnMessageRecipientsChanged" FunctionName="onRecipientsChanged" />
+              </LaunchEvents>
+            </ExtensionPoint>
+          </DesktopFormFactor>
+        </Host>
+      </Hosts>
+
+      <Resources>
+        <bt:Images>
+          <bt:Image id="icon16" DefaultValue="https://app.nexo.ch/addin/assets/icon-16.png" />
+          <bt:Image id="icon32" DefaultValue="https://app.nexo.ch/addin/assets/icon-32.png" />
+          <bt:Image id="icon80" DefaultValue="https://app.nexo.ch/addin/assets/icon-80.png" />
+        </bt:Images>
+        <bt:Urls>
+          <bt:Url id="residAutorun" DefaultValue="https://app.nexo.ch/addin/autorunweb.html" />
+          <bt:Url id="residTaskpane" DefaultValue="https://app.nexo.ch/addin/taskpane.html" />
+        </bt:Urls>
+        <bt:ShortStrings>
+          <bt:String id="groupLabel" DefaultValue="NEXO Signatures" />
+          <bt:String id="taskpaneButtonLabel" DefaultValue="Signatur wählen" />
+        </bt:ShortStrings>
+        <bt:LongStrings>
+          <bt:String id="taskpaneButtonDesc" DefaultValue="Signatur manuell auswählen oder ändern" />
+        </bt:LongStrings>
+      </Resources>
+
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>
